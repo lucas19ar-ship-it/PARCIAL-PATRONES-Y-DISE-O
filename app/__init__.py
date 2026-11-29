@@ -10,6 +10,9 @@ from app.adapters.csv_adapter import CsvVentasAdapter
 from app.adapters.json_adapter import JsonVentasAdapter
 from app.patterns.fabrica_reportes import obtener_fabrica, PLANTILLA_BASE
 from app.patterns.composite import Seccion, Tabla, Grafico, Texto
+from app.patterns.builder import ConstructorReporte, DirectorReportes 
+from app.patterns.decorator import MarcaAguaDecorator, FirmaDigitalDecorator
+
 
 def create_app():
     config = Configuracion()
@@ -103,6 +106,31 @@ def create_app():
         reporte.agregar(inventario)
 
         return f"<pre>{reporte.renderizar()}\nTotal de elementos: {reporte.contar_elementos()}</pre>"
+
+        # TEMPORAL: probar Builder
+    @app.route("/builder-prueba")
+    def builder_prueba():
+        plantilla = obtener_fabrica("Peru").crear_plantilla()
+        ruta = os.path.join(Configuracion().carpeta_datos, "ventas_peru.csv")
+        ventas = CsvVentasAdapter(ruta).obtener_ventas()
+        reporte = DirectorReportes(ConstructorReporte(plantilla)).reporte_ventas(ventas)
+        return f"<pre>{reporte.renderizar()}</pre>"
+
+        # TEMPORAL: probar Decorator
+    @app.route("/decorator-prueba")
+    def decorator_prueba():
+        plantilla = obtener_fabrica("Peru").crear_plantilla()
+        ruta = os.path.join(Configuracion().carpeta_datos, "ventas_peru.csv")
+        ventas = CsvVentasAdapter(ruta).obtener_ventas()
+        reporte = DirectorReportes(ConstructorReporte(plantilla)).reporte_ventas(ventas)
+
+        decorado = FirmaDigitalDecorator(
+            MarcaAguaDecorator(reporte, "CONFIDENCIAL"),
+            "Gerencia Financiera",
+        )
+        return f"<pre>{decorado.renderizar()}</pre>"
+
+
 
     
     return app
