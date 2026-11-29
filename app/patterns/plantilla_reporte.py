@@ -21,3 +21,9 @@ class PlantillaReporte:
         #asi el clon no modifica a la plantilla original
 
         return copy.deepcopy(self)
+
+
+    #Prototype: clonar() hace una copia independiente de la plantilla. Por eso "Base intacta" no recibe las secciones de Perú ni de España.
+    #Factory Method: FabricaReporte define el método crear_plantilla(), y cada país decide cómo construirla.
+    #el reporte de cada país ya tiene su moneda, impuesto y secciones propias.
+    #SOLID: para agregar una filial nueva (ej. Chile) creas una fábrica y la registras en FABRICAS, sin tocar las demás (abierto/cerrado).

@@ -9,7 +9,7 @@ from app.models import Filial
 from app.adapters.csv_adapter import CsvVentasAdapter
 from app.adapters.json_adapter import JsonVentasAdapter
 from app.patterns.fabrica_reportes import obtener_fabrica, PLANTILLA_BASE
-
+from app.patterns.composite import Seccion, Tabla, Grafico, Texto
 
 def create_app():
     config = Configuracion()
@@ -79,6 +79,30 @@ def create_app():
             )
         lineas.append(f"Base intacta: {', '.join(PLANTILLA_BASE.secciones)}")
         return "<br>".join(lineas)
+
+        # TEMPORAL: probar Composite
+    @app.route("/composite-prueba")
+    def composite_prueba():
+        reporte = Seccion("Reporte Consolidado FinanCorp")
+
+        ventas = Seccion("Ventas")
+        peru = Seccion("Filial Peru")
+        peru.agregar(Tabla("Ventas por producto", ["SKU", "Cantidad", "Total"],
+                           [["LAP-001", 3, 7500.0], ["CEL-010", 5, 6002.5]]))
+        peru.agregar(Grafico("Ventas por mes", "barras"))
+        espana = Seccion("Filial Espana")
+        espana.agregar(Tabla("Ventas por producto", ["SKU", "Cantidad", "Total"],
+                             [["LAP-001", 2, 1300.0]]))
+        ventas.agregar(peru)
+        ventas.agregar(espana)
+
+        inventario = Seccion("Inventario")
+        inventario.agregar(Texto("Stock actualizado al cierre de mes"))
+
+        reporte.agregar(ventas)
+        reporte.agregar(inventario)
+
+        return f"<pre>{reporte.renderizar()}\nTotal de elementos: {reporte.contar_elementos()}</pre>"
 
     
     return app
