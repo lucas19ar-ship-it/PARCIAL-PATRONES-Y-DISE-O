@@ -12,7 +12,7 @@ from app.patterns.fabrica_reportes import obtener_fabrica, PLANTILLA_BASE
 from app.patterns.composite import Seccion, Tabla, Grafico, Texto
 from app.patterns.builder import ConstructorReporte, DirectorReportes 
 from app.patterns.decorator import MarcaAguaDecorator, FirmaDigitalDecorator
-
+from app.services.reportes_facade import FachadaReportes
 
 def create_app():
     config = Configuracion()
@@ -129,6 +129,16 @@ def create_app():
             "Gerencia Financiera",
         )
         return f"<pre>{decorado.renderizar()}</pre>"
+
+
+        # TEMPORAL: probar Facade
+    @app.route("/reporte/<pais>")
+    def reporte_pais(pais):
+        try:
+            texto = FachadaReportes().generar_reporte_ventas(pais)
+        except ValueError as error:
+            return str(error), 404
+        return f"<pre>{texto}</pre>"
 
 
 
