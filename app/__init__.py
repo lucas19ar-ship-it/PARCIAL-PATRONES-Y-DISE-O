@@ -1,7 +1,11 @@
+import os
+
 from flask import Flask
 
 from app.extensions import db
 from app.models import Filial
+from app.adapters.csv_adapter import CsvVentasAdapter
+from app.adapters.json_adapter import JsonVentasAdapter
 
 
 def create_app():
@@ -29,5 +33,21 @@ def create_app():
     @app.route("/filiales")
     def filiales():
         return ", ".join(f.nombre for f in Filial.query.all())
+
+    # TEMPORAL: solo para probar los adaptadores
+    @app.route("/ventas-prueba")
+    def ventas_prueba():
+        datos = os.path.join(app.root_path, "..", "data")
+        adaptadores = [
+            CsvVentasAdapter(os.path.join(datos, "ventas_peru.csv")),
+            JsonVentasAdapter(os.path.join(datos, "ventas_espana.json")),
+        ]
+        lineas = []
+        for adaptador in adaptadores:
+            for v in adaptador.obtener_ventas():
+                lineas.append(
+                    f"{v['sku']} | {v['cantidad']} | {v['precio_unitario']} | {v['fecha'].date()}"
+                )
+        return "<br>".join(lineas)
 
     return app

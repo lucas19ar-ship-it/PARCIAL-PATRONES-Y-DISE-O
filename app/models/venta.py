@@ -5,7 +5,7 @@ from app.extensions import db
 class Venta(db.Model):
     __tablename__ = "ventas"
 
-    id = db.Column(db.Integer, primary_Key=True)
+    id = db.Column(db.Integer, primary_key=True)
     filial_id = db.Column(db.Integer, db.ForeignKey("filiales.id"), nullable=False)
     producto_id = db.Column(db.Integer, db.ForeignKey("productos.id"), nullable=False)
     cantidad = db.Column(db.Integer, nullable=False)
@@ -14,5 +14,5 @@ class Venta(db.Model):
 
     filial = db.relationship("Filial", back_populates="ventas")
     producto = db.relationship("Producto", back_populates="ventas")
-    
+
     
