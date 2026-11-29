@@ -2,6 +2,7 @@ import os
 
 from flask import Flask
 
+from app.config import Configuracion
 from app.extensions import db
 from app.models import Filial
 from app.adapters.csv_adapter import CsvVentasAdapter
@@ -9,10 +10,12 @@ from app.adapters.json_adapter import JsonVentasAdapter
 
 
 def create_app():
+    config = Configuracion()
+
     app = Flask(__name__)
-    # TEMPORAL: en la Parte 4 esto pasará a la configuración Singleton
-    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///serf.db"
+    app.config["SQLALCHEMY_DATABASE_URI"] = config.database_uri
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    app.config["SECRET_KEY"] = config.secret_key
 
     db.init_app(app)
 
@@ -20,8 +23,8 @@ def create_app():
         db.create_all()
         if Filial.query.count() == 0:
             db.session.add_all([
-                Filial(nombre="FinanCorp Peru", pais="Peru", moneda="PEN"),
-                Filial(nombre="FinanCorp Espana", pais="Espana", moneda="EUR"),
+                Filial(nombre="FinanCorp Peru", pais="Peru", moneda="PEN"),  # type: ignore
+                Filial(nombre="FinanCorp Espana", pais="Espana", moneda="EUR"),  # type: ignore
             ])
             db.session.commit()
 
@@ -29,15 +32,15 @@ def create_app():
     def home():
         return "SERF funcionando"
 
-    # TEMPORAL: solo para probar la base de datos
+    # TEMPORAL: probar la base de datos
     @app.route("/filiales")
     def filiales():
         return ", ".join(f.nombre for f in Filial.query.all())
 
-    # TEMPORAL: solo para probar los adaptadores
+    # TEMPORAL: probar los adaptadores
     @app.route("/ventas-prueba")
     def ventas_prueba():
-        datos = os.path.join(app.root_path, "..", "data")
+        datos = Configuracion().carpeta_datos
         adaptadores = [
             CsvVentasAdapter(os.path.join(datos, "ventas_peru.csv")),
             JsonVentasAdapter(os.path.join(datos, "ventas_espana.json")),
@@ -49,5 +52,16 @@ def create_app():
                     f"{v['sku']} | {v['cantidad']} | {v['precio_unitario']} | {v['fecha'].date()}"
                 )
         return "<br>".join(lineas)
+
+    # TEMPORAL: probar el Singleton
+    @app.route("/config-prueba")
+    def config_prueba():
+        a = Configuracion()
+        b = Configuracion()
+        return (
+            f"Empresa: {a.nombre_empresa}<br>"
+            f"Moneda base: {a.moneda_base}<br>"
+            f"Es la misma instancia? {a is b}"
+        )
 
     return app
