@@ -1,5 +1,6 @@
 import os
 
+
 from flask import Flask
 
 from app.config import Configuracion
@@ -7,6 +8,7 @@ from app.extensions import db
 from app.models import Filial
 from app.adapters.csv_adapter import CsvVentasAdapter
 from app.adapters.json_adapter import JsonVentasAdapter
+from app.patterns.fabrica_reportes import obtener_fabrica, PLANTILLA_BASE
 
 
 def create_app():
@@ -64,4 +66,19 @@ def create_app():
             f"Es la misma instancia? {a is b}"
         )
 
+
+    # TEMPORAL: probar Prototype + Factory Method
+    @app.route("/plantillas-prueba")
+    def plantillas_prueba():
+        lineas = []
+        for pais in ["Peru", "Espana"]:
+            p = obtener_fabrica(pais).crear_plantilla()
+            lineas.append(
+                f"{pais}: {p.titulo} | {p.moneda} | {p.impuesto_nombre} {p.impuesto_tasa}% "
+                f"| {p.formato_fecha} | secciones: {', '.join(p.secciones)}"
+            )
+        lineas.append(f"Base intacta: {', '.join(PLANTILLA_BASE.secciones)}")
+        return "<br>".join(lineas)
+
+    
     return app
