@@ -2,18 +2,14 @@
 {% block titulo %}Dashboard - SERF{% endblock %}
 {% block contenido %}
 
-{% set total = namespace(ventas=0, unidades=0) %}
-{% for f in filiales %}
-  {% set total.ventas = total.ventas + (f.ventas|length) %}
-  {% for v in f.ventas %}
-    {% set total.unidades = total.unidades + v.cantidad %}
-  {% endfor %}
-{% endfor %}
+{% set inv = resumen.inventario %}
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <div>
     <h2 class="seccion-titulo">Resumen corporativo</h2>
-    <div class="text-muted small">Vista consolidada de las {{ filiales|length }} filiales</div>
+    <div class="text-muted small">
+      Vista consolidada de las {{ resumen.filiales|length }} filiales · Moneda: {{ resumen.moneda_base }}
+    </div>
   </div>
   <a href="{{ url_for('main.reportes') }}" class="btn btn-primary">
     <i class="bi bi-file-earmark-bar-graph me-1"></i> Generar reporte
@@ -24,11 +20,11 @@
   <div class="col-12 col-sm-6 col-xl-3">
     <div class="kpi">
       <div class="d-flex justify-content-between">
-        <span class="kpi-etiqueta">Filiales activas</span>
-        <span class="chip chip-azul"><i class="bi bi-globe2"></i></span>
+        <span class="kpi-etiqueta">Ingresos totales</span>
+        <span class="chip chip-azul"><i class="bi bi-graph-up-arrow"></i></span>
       </div>
-      <div class="kpi-valor">{{ filiales|length }}</div>
-      <div class="kpi-nota">En la corporación</div>
+      <div class="kpi-valor">{{ "{:,.2f}".format(resumen.ingresos_totales) }}</div>
+      <div class="kpi-nota">{{ resumen.moneda_base }} · tipo de cambio referencial</div>
     </div>
   </div>
   <div class="col-12 col-sm-6 col-xl-3">
@@ -37,80 +33,139 @@
         <span class="kpi-etiqueta">Ventas realizadas</span>
         <span class="chip chip-verde"><i class="bi bi-cart3"></i></span>
       </div>
-      <div class="kpi-valor">{{ "{:,}".format(total.ventas) }}</div>
+      <div class="kpi-valor">{{ "{:,}".format(resumen.total_ventas) }}</div>
+      <div class="kpi-nota">{{ "{:,}".format(resumen.total_unidades) }} unidades vendidas</div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="kpi">
+      <div class="d-flex justify-content-between">
+        <span class="kpi-etiqueta">Productos registrados</span>
+        <span class="chip chip-morado"><i class="bi bi-box-seam"></i></span>
+      </div>
+      <div class="kpi-valor">{{ resumen.total_productos }}</div>
       <div class="kpi-nota">En todas las filiales</div>
     </div>
   </div>
   <div class="col-12 col-sm-6 col-xl-3">
     <div class="kpi">
       <div class="d-flex justify-content-between">
-        <span class="kpi-etiqueta">Unidades vendidas</span>
-        <span class="chip chip-morado"><i class="bi bi-box-seam"></i></span>
+        <span class="kpi-etiqueta">Unidades en inventario</span>
+        <span class="chip chip-naranja"><i class="bi bi-building"></i></span>
       </div>
-      <div class="kpi-valor">{{ "{:,}".format(total.unidades) }}</div>
-      <div class="kpi-nota">Suma de todas las ventas</div>
-    </div>
-  </div>
-  <div class="col-12 col-sm-6 col-xl-3">
-    <div class="kpi">
-      <div class="d-flex justify-content-between mb-2">
-        <span class="kpi-etiqueta">Ingresos por filial</span>
-        <span class="chip chip-naranja"><i class="bi bi-cash-stack"></i></span>
-      </div>
-      {% for f in filiales %}
-        {% set r = namespace(t=0) %}
-        {% for v in f.ventas %}
-          {% set r.t = r.t + v.cantidad * v.precio_unitario %}
-        {% endfor %}
-        <div class="d-flex justify-content-between small">
-          <span>{{ f.pais }}</span>
-          <strong>{{ "{:,.2f}".format(r.t) }} {{ f.moneda }}</strong>
-        </div>
-      {% endfor %}
+      <div class="kpi-valor">{{ "{:,}".format(inv.total) }}</div>
+      <div class="kpi-nota" style="color: var(--warn);">{{ inv.productos_bajo }} productos con stock bajo</div>
     </div>
   </div>
 </div>
 
-{% if total.ventas == 0 %}
-<div class="alert alert-info">
-  Aún no hay ventas registradas. Ve a <a href="{{ url_for('catalogo.ventas') }}">Ventas</a>
-  y presiona <strong>Importar ventas</strong>.
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-8">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <h3 class="seccion-titulo">Evolución de ingresos</h3>
+          <span class="text-muted small">
+            {% if resumen.ingresos_mensuales.anio %}{{ resumen.ingresos_mensuales.anio }} · {% endif %}en {{ resumen.moneda_base }}
+          </span>
+        </div>
+        {% if resumen.ingresos_mensuales.valores %}
+          <div class="mt-3" style="position: relative; height: 280px;">
+            <canvas id="grafico"></canvas>
+          </div>
+        {% else %}
+          <p class="text-muted mt-3">
+            Aún no hay ventas. Ve a <a href="{{ url_for('catalogo.ventas') }}">Ventas</a> y presiona <strong>Importar ventas</strong>.
+          </p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h3 class="seccion-titulo">Estado del inventario</h3>
+        <div class="mt-3">
+          <span class="fs-2 fw-bold">{{ "{:,}".format(inv.total) }}</span>
+          <span class="text-muted">unidades totales</span>
+        </div>
+        <div class="progress my-3" style="height: 10px;">
+          <div class="progress-bar" style="width: {{ inv.pct_disponible }}%"></div>
+          <div class="progress-bar bg-warning" style="width: {{ inv.pct_bajo }}%"></div>
+        </div>
+        <div class="d-flex justify-content-between small mb-1">
+          <span><span class="badge rounded-pill bg-primary me-1">&nbsp;</span>Disponibles</span>
+          <strong>{{ "{:,}".format(inv.disponibles) }}</strong>
+        </div>
+        <div class="d-flex justify-content-between small mb-3">
+          <span><span class="badge rounded-pill bg-warning me-1">&nbsp;</span>Stock bajo</span>
+          <strong>{{ "{:,}".format(inv.stock_bajo) }}</strong>
+        </div>
+        {% if inv.productos_bajo > 0 %}
+          <div class="estado-alerta p-2 rounded small">{{ inv.productos_bajo }} productos requieren reposición</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
 </div>
-{% endif %}
 
 <div class="card">
   <div class="card-body pb-2 d-flex justify-content-between align-items-center">
     <h3 class="seccion-titulo">Rendimiento por filial</h3>
-    <span class="text-muted small">{{ filiales|length }} filiales</span>
+    <span class="text-muted small">{{ resumen.filiales|length }} filiales</span>
   </div>
   <div class="table-responsive">
     <table class="table mb-0">
       <thead>
-        <tr><th>Filial / País</th><th>Ingresos</th><th>Ventas</th><th>Unidades</th><th>Estado</th></tr>
+        <tr><th>Filial / País</th><th>Ingresos</th><th>Ventas</th><th>Unidades</th><th>Inventario</th></tr>
       </thead>
       <tbody>
-        {% for f in filiales %}
-          {% set fila = namespace(ingresos=0, unidades=0) %}
-          {% for v in f.ventas %}
-            {% set fila.ingresos = fila.ingresos + v.cantidad * v.precio_unitario %}
-            {% set fila.unidades = fila.unidades + v.cantidad %}
-          {% endfor %}
-          <tr>
-            <td><strong>{{ f.nombre }}</strong> · {{ f.pais }}</td>
-            <td>{{ "{:,.2f}".format(fila.ingresos) }} {{ f.moneda }}</td>
-            <td>{{ f.ventas|length }}</td>
-            <td>{{ fila.unidades }}</td>
-            <td>
-              {% if f.ventas|length > 0 %}
-                <span class="estado estado-ok">Con ventas</span>
-              {% else %}
-                <span class="estado estado-alerta">Sin ventas</span>
-              {% endif %}
-            </td>
-          </tr>
+        {% for f in resumen.filiales %}
+        <tr>
+          <td><strong>{{ f.nombre }}</strong> · {{ f.pais }}</td>
+          <td>{{ "{:,.2f}".format(f.ingresos) }} {{ f.moneda }}</td>
+          <td>{{ f.ventas }}</td>
+          <td>{{ f.unidades }}</td>
+          <td>
+            {% if f.productos_bajo > 0 %}
+              <span class="estado estado-alerta">Stock bajo</span>
+            {% else %}
+              <span class="estado estado-ok">Normal</span>
+            {% endif %}
+          </td>
+        </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+{% if resumen.ingresos_mensuales.valores %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const datos = {{ resumen.ingresos_mensuales|tojson }};
+  new Chart(document.getElementById('grafico'), {
+    type: 'line',
+    data: {
+      labels: datos.etiquetas,
+      datasets: [{
+        data: datos.valores,
+        borderColor: '#2563eb',
+        backgroundColor: 'rgba(37, 99, 235, 0.10)',
+        fill: true,
+        tension: 0.35,
+        pointRadius: 3
+      }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+</script>
+{% endif %}
 {% endblock %}

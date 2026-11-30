@@ -22,6 +22,8 @@ class Configuracion:
         self.formato_fecha = "%d/%m/%Y"
         self.database_uri = "sqlite:///serf.db"
         self.secret_key = "cambiar-esto-en-produccion"
+        self.tipos_cambio = {"EUR": 1.0, "PEN": 0.25} # referencial, hacia la moneda base
+        self.stock_minimo = 20
 
 
  # Singleton: __new__ crea el objeto solo la primera vez. Las siguientes veces devuelve el mismo, por eso a is b da True

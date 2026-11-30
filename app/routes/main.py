@@ -1,8 +1,8 @@
 from flask import Blueprint, render_template, request, session
 
-from app.models import Filial
 from app.routes.auth import login_requerido
 from app.services.reportes_facade import FachadaReportes
+from app.services.resumen import ServicioResumen
 
 main_bp = Blueprint("main", __name__)
 
@@ -10,7 +10,7 @@ main_bp = Blueprint("main", __name__)
 @main_bp.route("/")
 @login_requerido
 def dashboard():
-    return render_template("dashboard.html", filiales=Filial.query.all())
+    return render_template("dashboard.html", resumen=ServicioResumen().obtener())
 
 
 @main_bp.route("/reportes", methods=["GET", "POST"])

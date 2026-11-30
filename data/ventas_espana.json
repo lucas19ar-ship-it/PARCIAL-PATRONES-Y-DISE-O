@@ -1,4 +1,10 @@
 [
   {"sku_producto": "LAP-001", "unidades": 2, "importe_unitario": 650.0, "fecha_venta": "15/01/2026"},
-  {"sku_producto": "ACC-300", "unidades": 10, "importe_unitario": 25.9, "fecha_venta": "17/01/2026"}
+  {"sku_producto": "ACC-300", "unidades": 10, "importe_unitario": 25.9, "fecha_venta": "17/01/2026"},
+  {"sku_producto": "LAP-001", "unidades": 3, "importe_unitario": 650.0, "fecha_venta": "12/02/2026"},
+  {"sku_producto": "ACC-300", "unidades": 20, "importe_unitario": 25.9, "fecha_venta": "08/03/2026"},
+  {"sku_producto": "RED-205", "unidades": 6, "importe_unitario": 85.0, "fecha_venta": "22/04/2026"},
+  {"sku_producto": "LAP-001", "unidades": 4, "importe_unitario": 650.0, "fecha_venta": "15/05/2026"},
+  {"sku_producto": "CEL-010", "unidades": 8, "importe_unitario": 280.0, "fecha_venta": "10/06/2026"},
+  {"sku_producto": "ACC-300", "unidades": 15, "importe_unitario": 25.9, "fecha_venta": "25/06/2026"}
 ]
