@@ -2,17 +2,22 @@
 {% block titulo %}Ingresar - SERF{% endblock %}
 {% block contenido %}
 <div class="row justify-content-center">
-  <div class="col-12 col-sm-8 col-md-5">
-    <div class="card shadow-sm">
+  <div class="col-12 col-sm-8 col-md-5 col-lg-4">
+    <div class="text-center mb-4">
+      <div class="logo mx-auto mb-2"><i class="bi bi-bar-chart-line-fill"></i></div>
+      <h4 class="fw-bold mb-0">SERF</h4>
+      <div class="text-muted small">Sistema Empresarial de Gestión de Reportes Financieros</div>
+    </div>
+    <div class="card">
       <div class="card-body p-4">
-        <h4 class="mb-3 text-center">SERF - Iniciar sesion</h4>
+        <h5 class="mb-3 text-center">Iniciar sesión</h5>
         <form method="post">
           <div class="mb-3">
             <label class="form-label">Usuario</label>
             <input name="username" class="form-control" required autofocus>
           </div>
           <div class="mb-3">
-            <label class="form-label">Contrasena</label>
+            <label class="form-label">Contraseña</label>
             <input type="password" name="password" class="form-control" required>
           </div>
           <button class="btn btn-primary w-100">Ingresar</button>

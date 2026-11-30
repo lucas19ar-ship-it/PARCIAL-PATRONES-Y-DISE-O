@@ -1,18 +1,116 @@
 {% extends "base.html" %}
-{% block titulo %}Inicio - SERF{% endblock %}
+{% block titulo %}Dashboard - SERF{% endblock %}
 {% block contenido %}
-<h3 class="mb-3">Panel principal</h3>
-<div class="row g-3">
-  {% for f in filiales %}
-  <div class="col-12 col-md-6">
-    <div class="card shadow-sm">
-      <div class="card-body">
-        <h5 class="card-title">{{ f.nombre }}</h5>
-        <p class="card-text mb-0">Pais: {{ f.pais }} | Moneda: {{ f.moneda }}</p>
+
+{% set total = namespace(ventas=0, unidades=0) %}
+{% for f in filiales %}
+  {% set total.ventas = total.ventas + (f.ventas|length) %}
+  {% for v in f.ventas %}
+    {% set total.unidades = total.unidades + v.cantidad %}
+  {% endfor %}
+{% endfor %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h2 class="seccion-titulo">Resumen corporativo</h2>
+    <div class="text-muted small">Vista consolidada de las {{ filiales|length }} filiales</div>
+  </div>
+  <a href="{{ url_for('main.reportes') }}" class="btn btn-primary">
+    <i class="bi bi-file-earmark-bar-graph me-1"></i> Generar reporte
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="kpi">
+      <div class="d-flex justify-content-between">
+        <span class="kpi-etiqueta">Filiales activas</span>
+        <span class="chip chip-azul"><i class="bi bi-globe2"></i></span>
       </div>
+      <div class="kpi-valor">{{ filiales|length }}</div>
+      <div class="kpi-nota">En la corporación</div>
     </div>
   </div>
-  {% endfor %}
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="kpi">
+      <div class="d-flex justify-content-between">
+        <span class="kpi-etiqueta">Ventas realizadas</span>
+        <span class="chip chip-verde"><i class="bi bi-cart3"></i></span>
+      </div>
+      <div class="kpi-valor">{{ "{:,}".format(total.ventas) }}</div>
+      <div class="kpi-nota">En todas las filiales</div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="kpi">
+      <div class="d-flex justify-content-between">
+        <span class="kpi-etiqueta">Unidades vendidas</span>
+        <span class="chip chip-morado"><i class="bi bi-box-seam"></i></span>
+      </div>
+      <div class="kpi-valor">{{ "{:,}".format(total.unidades) }}</div>
+      <div class="kpi-nota">Suma de todas las ventas</div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="kpi">
+      <div class="d-flex justify-content-between mb-2">
+        <span class="kpi-etiqueta">Ingresos por filial</span>
+        <span class="chip chip-naranja"><i class="bi bi-cash-stack"></i></span>
+      </div>
+      {% for f in filiales %}
+        {% set r = namespace(t=0) %}
+        {% for v in f.ventas %}
+          {% set r.t = r.t + v.cantidad * v.precio_unitario %}
+        {% endfor %}
+        <div class="d-flex justify-content-between small">
+          <span>{{ f.pais }}</span>
+          <strong>{{ "{:,.2f}".format(r.t) }} {{ f.moneda }}</strong>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
 </div>
-<a href="{{ url_for('main.reportes') }}" class="btn btn-primary mt-4">Generar reporte</a>
+
+{% if total.ventas == 0 %}
+<div class="alert alert-info">
+  Aún no hay ventas registradas. Ve a <a href="{{ url_for('catalogo.ventas') }}">Ventas</a>
+  y presiona <strong>Importar ventas</strong>.
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-body pb-2 d-flex justify-content-between align-items-center">
+    <h3 class="seccion-titulo">Rendimiento por filial</h3>
+    <span class="text-muted small">{{ filiales|length }} filiales</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead>
+        <tr><th>Filial / País</th><th>Ingresos</th><th>Ventas</th><th>Unidades</th><th>Estado</th></tr>
+      </thead>
+      <tbody>
+        {% for f in filiales %}
+          {% set fila = namespace(ingresos=0, unidades=0) %}
+          {% for v in f.ventas %}
+            {% set fila.ingresos = fila.ingresos + v.cantidad * v.precio_unitario %}
+            {% set fila.unidades = fila.unidades + v.cantidad %}
+          {% endfor %}
+          <tr>
+            <td><strong>{{ f.nombre }}</strong> · {{ f.pais }}</td>
+            <td>{{ "{:,.2f}".format(fila.ingresos) }} {{ f.moneda }}</td>
+            <td>{{ f.ventas|length }}</td>
+            <td>{{ fila.unidades }}</td>
+            <td>
+              {% if f.ventas|length > 0 %}
+                <span class="estado estado-ok">Con ventas</span>
+              {% else %}
+                <span class="estado estado-alerta">Sin ventas</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
 {% endblock %}

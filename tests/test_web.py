@@ -15,7 +15,7 @@ def test_sin_sesion_redirige_al_login(cliente):
 def test_login_correcto(cliente):
     respuesta = iniciar_sesion(cliente)
     assert respuesta.status_code == 200
-    assert "Panel principal" in respuesta.get_data(as_text=True)
+    assert "Resumen corporativo" in respuesta.get_data(as_text=True)
 
 
 def test_login_incorrecto(cliente):
