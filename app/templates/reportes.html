@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Reportes - SERF{% endblock %}
+{% block contenido %}
+<h3 class="mb-3">Generar reporte de ventas</h3>
+
+<form method="post" class="card card-body shadow-sm mb-4">
+  <div class="mb-3">
+    <label class="form-label">Filial</label>
+    <select name="pais" class="form-select" required>
+      {% for p in paises %}
+        <option value="{{ p }}" {% if p == pais %}selected{% endif %}>{{ p }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="form-check">
+    <input class="form-check-input" type="checkbox" name="marca_agua" id="marca" checked>
+    <label class="form-check-label" for="marca">Marca de agua</label>
+  </div>
+  <div class="form-check mb-3">
+    <input class="form-check-input" type="checkbox" name="firmar" id="firma" checked>
+    <label class="form-check-label" for="firma">Firma digital</label>
+  </div>
+  <button class="btn btn-primary">Generar</button>
+</form>
+
+{% if error %}
+  <div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+{% if resultado %}
+  <pre class="bg-white border rounded p-3 overflow-auto">{{ resultado }}</pre>
+{% endif %}
+{% endblock %}

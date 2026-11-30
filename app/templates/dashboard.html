@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio - SERF{% endblock %}
+{% block contenido %}
+<h3 class="mb-3">Panel principal</h3>
+<div class="row g-3">
+  {% for f in filiales %}
+  <div class="col-12 col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">{{ f.nombre }}</h5>
+        <p class="card-text mb-0">Pais: {{ f.pais }} | Moneda: {{ f.moneda }}</p>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<a href="{{ url_for('main.reportes') }}" class="btn btn-primary mt-4">Generar reporte</a>
+{% endblock %}
