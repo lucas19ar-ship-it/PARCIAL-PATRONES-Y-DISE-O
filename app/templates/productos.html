@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block titulo %}Productos - SERF{% endblock %}
+{% block contenido %}
+<h3 class="mb-3">Productos importados</h3>
+
+<form method="post" class="card card-body shadow-sm mb-4">
+  <div class="row g-3">
+    <div class="col-12 col-md-3">
+      <label class="form-label">SKU</label>
+      <input name="sku" class="form-control" required>
+    </div>
+    <div class="col-12 col-md-5">
+      <label class="form-label">Nombre</label>
+      <input name="nombre" class="form-control" required>
+    </div>
+    <div class="col-12 col-md-4">
+      <label class="form-label">Categoria</label>
+      <input name="categoria" class="form-control" required>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label">Costo de importacion</label>
+      <input name="costo_importacion" type="number" step="0.01" min="0.01" class="form-control" required>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label">Precio de venta</label>
+      <input name="precio_venta" type="number" step="0.01" min="0.01" class="form-control" required>
+    </div>
+    <div class="col-12 col-md-3 d-flex align-items-end">
+      <button class="btn btn-primary w-100">Registrar</button>
+    </div>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-striped bg-white">
+    <thead>
+      <tr><th>SKU</th><th>Nombre</th><th>Categoria</th><th>Costo</th><th>Precio</th><th>Unidades vendidas</th></tr>
+    </thead>
+    <tbody>
+      {% for f in filas %}
+      <tr>
+        <td>{{ f.producto.sku }}</td>
+        <td>{{ f.producto.nombre }}</td>
+        <td>{{ f.producto.categoria }}</td>
+        <td>{{ '%.2f'|format(f.producto.costo_importacion) }}</td>
+        <td>{{ '%.2f'|format(f.producto.precio_venta) }}</td>
+        <td>{{ f.unidades }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-center">No hay productos</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,9 +1,5 @@
-import os
-
-from app.config import Configuracion
-from app.adapters.csv_adapter import CsvVentasAdapter
-from app.adapters.json_adapter import JsonVentasAdapter
-from app.patterns.fabrica_reportes import obtener_fabrica
+from app.models import Filial
+from app.patterns.fabrica_reportes import FABRICAS, obtener_fabrica
 from app.patterns.builder import ConstructorReporte, DirectorReportes
 from app.patterns.decorator import MarcaAguaDecorator, FirmaDigitalDecorator
 
@@ -11,24 +7,27 @@ from app.patterns.decorator import MarcaAguaDecorator, FirmaDigitalDecorator
 class FachadaReportes:
     """Facade: interfaz simple que oculta todo el proceso interno."""
 
-    # Cada filial: qué adaptador usa y qué archivo de ventas tiene
-    FUENTES = {
-        "Peru": (CsvVentasAdapter, "ventas_peru.csv"),
-        "Espana": (JsonVentasAdapter, "ventas_espana.json"),
-    }
-
     def paises_disponibles(self):
-        return list(self.FUENTES)
+        return list(FABRICAS)
 
     def generar_reporte_ventas(self, pais, marca_agua=True, firmar=True,
                                firmante="Gerencia Financiera"):
-        if pais not in self.FUENTES:
+        if pais not in FABRICAS:
             raise ValueError(f"Filial no soportada: {pais}")
+        filial = Filial.query.filter_by(pais=pais).first()
+        if filial is None:
+            raise ValueError(f"No existe la filial de {pais}")
 
-        # 1. Adapter: leer ventas de la filial
-        clase_adaptador, archivo = self.FUENTES[pais]
-        ruta = os.path.join(Configuracion().carpeta_datos, archivo)
-        ventas = clase_adaptador(ruta).obtener_ventas()
+        # 1. Datos unificados desde la base de datos
+        ventas = [
+            {
+                "sku": v.producto.sku,
+                "cantidad": v.cantidad,
+                "precio_unitario": v.precio_unitario,
+                "fecha": v.fecha,
+            }
+            for v in filial.ventas
+        ]
 
         # 2. Factory + Prototype: plantilla del país
         plantilla = obtener_fabrica(pais).crear_plantilla()

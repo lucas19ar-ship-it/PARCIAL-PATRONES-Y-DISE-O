@@ -3,9 +3,10 @@ from werkzeug.security import generate_password_hash
 
 from app.config import Configuracion
 from app.extensions import db
-from app.models import Filial, Usuario
+from app.models import Filial, Producto, Usuario
 from app.routes.auth import auth_bp
 from app.routes.main import main_bp
+from app.routes.catalogo import catalogo_bp
 
 
 def create_app():
@@ -26,16 +27,30 @@ def create_app():
                 Filial(nombre="FinanCorp Espana", pais="Espana", moneda="EUR"),  # type: ignore
             ])
             db.session.commit()
+        if Producto.query.count() == 0:
+            # TEMPORAL: productos iniciales (precios en moneda base)
+            db.session.add_all([
+                Producto(sku="LAP-001", nombre="Laptop Pro 15", categoria="Laptops",  # type: ignore
+                         costo_importacion=480.0, precio_venta=650.0),                # type: ignore 
+                Producto(sku="CEL-010", nombre="Smartphone X10", categoria="Smartphones",  # type: ignore
+                         costo_importacion=190.0, precio_venta=280.0),                # type: ignore
+                Producto(sku="RED-205", nombre="Router WiFi 6", categoria="Equipos de redes",  # type: ignore
+                         costo_importacion=55.0, precio_venta=85.0),                  # type: ignore
+                Producto(sku="ACC-300", nombre="Auricular Bluetooth", categoria="Accesorios",  # type: ignore
+                         costo_importacion=12.0, precio_venta=25.9),                  # type: ignore
+            ])
+            db.session.commit()
         if Usuario.query.count() == 0:
             # TEMPORAL: usuario de prueba
             db.session.add(Usuario(  # type: ignore
-                username="admin",
-                password_hash=generate_password_hash("admin123"),
-                rol="admin",
+                username="admin",                                 # type: ignore
+                password_hash=generate_password_hash("admin123"), # type: ignore
+                rol="admin",                                      # type: ignore
             ))
             db.session.commit()
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
+    app.register_blueprint(catalogo_bp)
 
     return app
