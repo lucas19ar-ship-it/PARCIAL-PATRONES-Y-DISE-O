@@ -22,4 +22,9 @@ class Configuracion:
         self.formato_fecha = "%d/%m/%Y"
         self.database_uri = "sqlite:///serf.db"
         self.secret_key = "cambiar-esto-en-produccion"
-        
+
+
+ # Singleton: __new__ crea el objeto solo la primera vez. Las siguientes veces devuelve el mismo, por eso a is b da True
+ # la ruta de la base de datos, la clave secreta y la carpeta data ahora salen de Configuracion, y ya no están repartidas por el código.
+ # para cambiar una política corporativa (moneda base, formato de fecha) editas un solo archivo. Cualquier parte del sistema puede usar Configuracion() y verá los mismos valores.
+ # OLID: Configuracion tiene una única responsabilidad, que es guardar la configuración.

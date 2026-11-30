@@ -47,12 +47,12 @@ class ImportadorVentas:
                 continue
 
             db.session.add(Venta(  # type: ignore
-                filial_id=filial.id,
-                producto_id=producto.id,
-                cantidad=v["cantidad"],
-                precio_unitario=v["precio_unitario"],
-                fecha=v["fecha"],
-            ))
+                filial_id=filial.id,        # type: ignore
+                producto_id=producto.id,    # type: ignore 
+                cantidad=v["cantidad"],     # type: ignore 
+                precio_unitario=v["precio_unitario"],  # type: ignore 
+                fecha=v["fecha"],           # type: ignore 
+            ))       
             nuevas += 1
 
         db.session.commit()

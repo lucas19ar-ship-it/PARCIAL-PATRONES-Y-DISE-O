@@ -9,13 +9,15 @@ from app.routes.main import main_bp
 from app.routes.catalogo import catalogo_bp
 
 
-def create_app():
+def create_app(config_extra=None):
     config = Configuracion()
 
     app = Flask(__name__)
     app.config["SQLALCHEMY_DATABASE_URI"] = config.database_uri
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     app.config["SECRET_KEY"] = config.secret_key
+    if config_extra:
+        app.config.update(config_extra)
 
     db.init_app(app)
 
